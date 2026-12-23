@@ -54,6 +54,7 @@
         <span class="label" id="dayLabel">Heute</span>
         <span class="date" id="dayDate">–</span>
         <span class="status" id="dayStatus">–</span>
+        <span class="evline" id="evToday" hidden></span>
         <div class="week" id="weekStrip" aria-label="Diese Woche"></div>
         <span class="note" id="weekNote"></span>
       </div>
@@ -64,6 +65,7 @@
       <button class="ghost" type="submit">Hinzufügen</button>
       <button class="ghost" type="button" id="undo">Rückgängig</button>
     </form>
+    <p class="nudge full" id="remindNudge" hidden>🔔 <button class="link" type="button" id="nudgeBtn">Erinnerung einschalten</button> – meldet sich nur, wenn deine Woche noch nicht voll ist. <button class="link" type="button" id="nudgeOff">Nein danke</button></p>
     <div class="row wonly">
       <button class="ghost" type="button" id="undoW">Rückgängig</button>
       <a class="ghost" href="./">Volle Ansicht</a>
@@ -77,13 +79,63 @@
     <div class="stat"><b id="sYear">0</b><span>Dieses Jahr</span></div>
   </section>
 
+  <!-- MVP der Woche -->
+  <section class="panel full mvp" id="mvp">
+    <div class="top"><h2>MVP der Woche</h2><span class="note" id="mvpRange"></span></div>
+    <div class="mvp-lead">
+      <svg class="crown" viewBox="0 0 48 40" aria-hidden="true"><path d="M4 12l10 9 10-17 10 17 10-9-4 22H8z"/><rect x="8" y="34" width="32" height="4" rx="2"/></svg>
+      <div class="mvp-who">
+        <span class="label" id="mvpLabel">Führt gerade</span>
+        <b id="mvpName">–</b>
+        <span class="note" id="mvpPts"></span>
+      </div>
+    </div>
+    <p class="mvp-me" id="mvpMe" hidden></p>
+    <div class="mvp-foot" id="mvpFoot"></div>
+    <p class="note">Punkte: Liegestütz 1 · Kniebeuge 0,3 · Klimmzug 3. Gewertet wird Montag bis Sonntag. <button class="link" type="button" id="mvpBoard">Ganze Wertung</button></p>
+  </section>
+
+  <!-- Aktionen -->
+  <section class="panel full" id="events" hidden>
+    <div class="top"><h2>Aktionen</h2><span class="note" id="evNote"></span></div>
+    <div class="evlist" id="evList"></div>
+    <details class="evnew" id="evAdmin" hidden>
+      <summary>Neue Aktion anlegen</summary>
+      <form id="evForm" class="stack">
+        <div class="presets"><span class="note">Vorlage:</span>
+          <button type="button" class="chip" data-preset="advent">Liegestütz-Advent</button>
+          <button type="button" class="chip" data-preset="month">Monats-Challenge</button>
+          <button type="button" class="chip" data-preset="team">Gemeinsames Ziel</button>
+        </div>
+        <label>Titel<input id="evTitle" maxlength="40" required placeholder="z. B. Liegestütz-Advent 2027"></label>
+        <label><span>Beschreibung <em>(optional)</em></span><input id="evDesc" maxlength="240"></label>
+        <div class="row">
+          <label>Übung<select id="evEx"><option value="push">Liegestütze</option><option value="squat">Kniebeugen</option><option value="pull">Klimmzüge</option></select></label>
+          <label>Art<select id="evKind"><option value="daily">Tagesziele (jeden Tag)</option><option value="total">Gesamtziel pro Person</option><option value="team">Gemeinsames Ziel</option></select></label>
+        </div>
+        <div id="evPhasesBox" class="stack">
+          <span class="note">Phasen: an jedem Tag einer Phase gilt dasselbe Ziel.</span>
+          <div id="evPhases" class="stack"></div>
+          <button type="button" class="ghost" id="evAddPhase">+ Phase</button>
+        </div>
+        <div id="evRangeBox" class="row">
+          <label>Von<input type="date" id="evStart"></label>
+          <label>Bis<input type="date" id="evEnd"></label>
+          <label>Ziel<input type="number" id="evTarget" min="1" max="10000000" inputmode="numeric"></label>
+        </div>
+        <button class="primary" type="submit">Aktion anlegen</button>
+      </form>
+    </details>
+  </section>
+
   <!-- Rangliste -->
   <section class="panel full">
     <div class="top"><h2>Rangliste</h2><span class="note" id="boardNote"></span></div>
     <div class="tabs ex" role="tablist" aria-label="Übung" id="boardEx"></div>
     <div class="tabs" role="tablist" aria-label="Zeitraum" id="periodTabs">
       <button role="tab" data-period="day">Tag</button>
-      <button role="tab" data-period="month" aria-selected="true">Monat</button>
+      <button role="tab" data-period="week" aria-selected="true">Woche</button>
+      <button role="tab" data-period="month">Monat</button>
       <button role="tab" data-period="year">Jahr</button>
       <button role="tab" data-period="all">Gesamt</button>
     </div>
@@ -111,9 +163,19 @@
 
   <!-- Einstellungen -->
   <section class="panel full" id="settings" hidden>
-    <h2>Meine Tagesziele</h2>
+    <h2>Ziele &amp; Erinnerung</h2>
     <p class="note">Gilt ab heute. Vergangene Tage behalten das Ziel, das damals galt.</p>
     <div class="goals" id="setGoals"></div>
+    <div class="remind" id="remind">
+      <h3>Erinnerung</h3>
+      <p class="note" id="remindText">Kommt nur, wenn deine Woche noch nicht 5/5 ist und dir heute noch etwas fehlt. Wird es knapp, folgt um 21 Uhr eine letzte Erinnerung. Montags um 9 Uhr: der MVP der Woche.</p>
+      <div class="row" id="remindCtl">
+        <select id="remindHour" aria-label="Uhrzeit der Erinnerung"></select>
+        <button class="ghost" type="button" id="remindToggle">Einschalten</button>
+        <button class="ghost" type="button" id="remindTest" hidden>Test</button>
+      </div>
+      <p class="note" id="remindState"></p>
+    </div>
     <form class="row" id="nickForm">
       <input id="nick2" maxlength="24" placeholder="Name ändern">
       <button class="ghost" type="submit">Speichern</button>
