@@ -40,12 +40,12 @@ const cfg = window.APP_CONFIG || {};
 const sb = window.supabase && cfg.SUPABASE_URL ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true } }) : null;
 const emptyDays = () => ({ push: {}, squat: {}, pull: {} });
 const store = {
-  data: { meId: null, people: [], events: [], members: [] },
+  data: { meId: null, people: [], events: [], members: [], theme: "auto" },
   uid: null, isAdmin: false, online: false,
   dirty: new Set(), saving: false, saveTimer: null,
 
   load() {   // schneller Start aus dem Zwischenspeicher, echte Daten kommen per init()
-    try { const c = JSON.parse(localStorage.getItem(CACHE_KEY)); if (c && Array.isArray(c.people)) this.data = { events: [], members: [], ...c }; } catch {}
+    try { const c = JSON.parse(localStorage.getItem(CACHE_KEY)); if (c && Array.isArray(c.people)) this.data = { events: [], members: [], theme: "auto", ...c }; } catch {}
     return this.data;
   },
   cache() { try { localStorage.setItem(CACHE_KEY, JSON.stringify(this.data)); } catch {} },
@@ -66,14 +66,16 @@ const store = {
       .on("postgres_changes", { event: "*", schema: "public", table: "liga_participants" }, () => this.scheduleFetch())
       .on("postgres_changes", { event: "*", schema: "public", table: "liga_events" }, () => this.scheduleFetch())
       .on("postgres_changes", { event: "*", schema: "public", table: "liga_event_members" }, () => this.scheduleFetch())
+      .on("postgres_changes", { event: "*", schema: "public", table: "liga_settings" }, ev => { if (ev.new?.theme) { this.data.theme = ev.new.theme; this.cache(); onDataChanged(); } })
       .subscribe();
   },
 
   async fetchAll() {
-    const [ps, evs, mem] = await Promise.all([
+    const [ps, evs, mem, st] = await Promise.all([
       sb.from("liga_participants").select("id,nick,goal_push,goal_squat,goal_pull"),
       sb.from("liga_events").select("id,title,description,exercise,kind,start_day,end_day,phases,target").order("start_day"),
       sb.from("liga_event_members").select("event_id,participant_id"),
+      sb.from("liga_settings").select("theme").eq("id", 1).maybeSingle(),
     ]);
     if (ps.error) throw ps.error;
     const rows = [];
@@ -93,6 +95,7 @@ const store = {
     this.data.people = [...byId.values()];
     if (!evs.error) this.data.events = evs.data;
     if (!mem.error) this.data.members = mem.data;
+    if (!st.error && st.data) this.data.theme = st.data.theme;
     this.online = true; this.cache(); onDataChanged();
   },
   scheduleFetch() { clearTimeout(this.fetchTimer); this.fetchTimer = setTimeout(() => this.fetchAll().catch(() => {}), 600); },
@@ -306,6 +309,7 @@ function renderGoalPicker(container, goals, onPick) {
 // ---------- Darstellung ----------
 function render() {
   computeMvp();
+  if (window.applyLigaTheme) applyLigaTheme(data.theme, $("season"));
   const me = store.me(), t = todayKey();
   const mine = me ? myExercises(me) : ["push"];
   if (!mine.includes(activeEx)) activeEx = mine[0];
@@ -444,10 +448,10 @@ function renderEvents() {
   const done = all.filter(x => x.st === "done").sort((a, b) => b.ev.end_day.localeCompare(a.ev.end_day)).slice(0, 3);
   const shown = [...live, ...soon, ...done];
   $("events").hidden = !shown.length && !store.isAdmin;
-  $("evAdmin").hidden = !store.isAdmin;
+  $("evAdminHint").hidden = !store.isAdmin;
   $("evNote").textContent = live.length ? `${live.length} ${live.length === 1 ? "läuft" : "laufen"}` : soon.length ? "demnächst" : "";
   const box = $("evList"); box.textContent = "";
-  if (!shown.length) box.append(h("p", "note", "Noch keine Aktionen. Lege unten die erste an, z. B. den Liegestütz-Advent."));
+  if (!shown.length) box.append(h("p", "note", "Noch keine Aktionen."));
   for (const { ev, st } of shown) box.append(eventCard(ev, st, me, t));
 }
 
@@ -716,67 +720,6 @@ async function deleteEvent(ev) {
   render();
 }
 
-function phaseRow(ph = {}) {
-  const row = h("div", "phase");
-  const f = h("input"); f.type = "date"; f.value = ph.from || ""; f.setAttribute("aria-label", "Phase von");
-  const to = h("input"); to.type = "date"; to.value = ph.to || ""; to.setAttribute("aria-label", "Phase bis");
-  const g = h("input"); g.type = "number"; g.min = 1; g.max = 3000; g.inputMode = "numeric"; g.placeholder = "Ziel"; g.value = ph.goal || ""; g.setAttribute("aria-label", "Tagesziel der Phase");
-  const x = h("button", "ghost sm", "✕"); x.type = "button"; x.setAttribute("aria-label", "Phase entfernen"); x.onclick = () => row.remove();
-  row.append(f, to, g, x);
-  return row;
-}
-function setPhases(list) { const box = $("evPhases"); box.textContent = ""; for (const ph of list) box.append(phaseRow(ph)); }
-function syncKind() { const daily = $("evKind").value === "daily"; $("evPhasesBox").hidden = !daily; $("evRangeBox").hidden = daily; }
-function applyPreset(kind) {
-  const now = new Date(), t = todayKey(), Y = now.getFullYear();
-  const nm = new Date(Y, now.getMonth() + 1, 1), nmEnd = new Date(nm.getFullYear(), nm.getMonth() + 1, 0);
-  const month = nm.toLocaleDateString("de-DE", { month: "long" });
-  if (kind === "advent") {
-    const y = t > `${Y}-11-20` ? Y + 1 : Y;
-    $("evTitle").value = `Liegestütz-Advent ${y}`;
-    $("evDesc").value = "Bis Heiligabend jeden Tag: am 21.11. 10, bis Monatsende 50, im Dezember 100 Liegestütze.";
-    $("evEx").value = "push"; $("evKind").value = "daily";
-    setPhases([{ from: `${y}-11-21`, to: `${y}-11-21`, goal: 10 }, { from: `${y}-11-22`, to: `${y}-11-30`, goal: 50 }, { from: `${y}-12-01`, to: `${y}-12-24`, goal: 100 }]);
-  } else {
-    const team = kind === "team";
-    $("evTitle").value = team ? "Gemeinsam 50.000" : `${month}-Challenge`;
-    $("evDesc").value = team ? `Alle zusammen: 50.000 Liegestütze im ${month}.` : `Schaffst du 3.000 Liegestütze im ${month}?`;
-    $("evEx").value = "push"; $("evKind").value = team ? "team" : "total";
-    $("evStart").value = key(nm); $("evEnd").value = key(nmEnd); $("evTarget").value = team ? 50000 : 3000;
-  }
-  syncKind();
-}
-document.querySelectorAll("[data-preset]").forEach(b => b.onclick = () => applyPreset(b.dataset.preset));
-$("evKind").onchange = syncKind;
-$("evAddPhase").onclick = () => $("evPhases").append(phaseRow());
-setPhases([{}]); syncKind();
-$("evForm").noValidate = true;
-$("evForm").addEventListener("submit", async e => {
-  e.preventDefault();
-  const kind = $("evKind").value, title = $("evTitle").value.trim();
-  if (!title) { toast("Titel fehlt"); return; }
-  const row = { title, description: $("evDesc").value.trim() || null, exercise: $("evEx").value, kind, phases: null, target: null };
-  if (kind === "daily") {
-    const phases = [...$("evPhases").children].map(r => { const [f, to, g] = r.querySelectorAll("input"); return { from: f.value, to: to.value, goal: parseInt(g.value, 10) }; });
-    if (!phases.length) { toast("Mindestens eine Phase anlegen"); return; }
-    if (phases.some(p => !p.from || !p.to || p.to < p.from || !(p.goal >= 1 && p.goal <= 3000))) { toast("Bitte Daten und Ziele der Phasen prüfen"); return; }
-    phases.sort((a, b) => a.from.localeCompare(b.from));
-    for (let i = 1; i < phases.length; i++) if (phases[i].from <= phases[i - 1].to) { toast("Phasen dürfen sich nicht überschneiden"); return; }
-    row.phases = phases; row.start_day = phases[0].from; row.end_day = phases[phases.length - 1].to;
-  } else {
-    row.start_day = $("evStart").value; row.end_day = $("evEnd").value; row.target = parseInt($("evTarget").value, 10);
-    if (!row.start_day || !row.end_day || row.end_day < row.start_day) { toast("Bitte den Zeitraum prüfen"); return; }
-    if (!(row.target >= 1 && row.target <= 10000000)) { toast("Bitte ein Ziel eintragen"); return; }
-  }
-  if (daysBetween(row.start_day, row.end_day) > 366) { toast("Eine Aktion darf höchstens ein Jahr dauern"); return; }
-  const btn = $("evForm").querySelector("button[type=submit]"); btn.disabled = true;
-  try {
-    const ev = await store.createEvent(row);
-    toast(`„${ev.title}“ angelegt`);
-    $("evAdmin").open = false; $("evForm").reset(); setPhases([{}]); syncKind(); render();
-  } catch (err) { toast("Anlegen fehlgeschlagen" + (err?.message ? ": " + err.message : "")); }
-  finally { btn.disabled = false; }
-});
 $("mvpBoard").onclick = () => { boardEx = "points"; period = "week"; renderBoard(); $("board").closest(".panel").scrollIntoView({ behavior: "smooth" }); };
 
 // ---------- Erinnerungen (Web Push) ----------

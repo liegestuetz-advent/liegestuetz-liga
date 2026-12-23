@@ -21,14 +21,25 @@ Wer von Montag bis Sonntag die meisten Punkte sammelt, ist MFP der Woche (bei Gl
 Jeder Titel bringt eine 👑 neben dem Namen. Die App zeigt live, wer gerade führt und wie weit man zurückliegt.
 
 ## Aktionen (zeitlich begrenzt)
-Der Admin legt im Bereich **Aktionen → Neue Aktion anlegen** Aktionen an. Gezählt wird mit den
+Aktionen werden auf der **Verwaltungsseite** `admin.html` angelegt (Link in den Einstellungen der App). Gezählt wird mit den
 normalen Einträgen, man trägt also nichts doppelt ein. Drei Arten:
 - **Tagesziele**: jeden Tag ein Ziel, in Phasen (z. B. Liegestütz-Advent: 21.11. 10, bis 30.11. 50, 1.–24.12. 100)
 - **Gesamtziel pro Person**: z. B. 3.000 Liegestütze im Januar
 - **Gemeinsames Ziel**: alle zusammen, z. B. 50.000 Liegestütze
 
-Vorlagen für Advent, Monats-Challenge und Gemeinsames Ziel füllen das Formular aus.
+8 Vorlagen füllen das Formular aus: Liegestütz-Advent, Neujahrs-Vorsatz, Fasten-Challenge (Aschermittwoch bis Ostern),
+30-Tage-Steigerung, Monats-Challenge, Gemeinsames Ziel, Kniebeugen-Woche, Klimmzug-Sommer.
 Jede Aktion hat eine eigene Rangliste; mitmachen und austreten kann jeder selbst.
+
+## Verwaltung (admin.html)
+- Anmeldung mit Passwort. Geprüft wird in der Datenbank (`liga_admin_login`), gespeichert ist nur ein bcrypt-Hash –
+  das Passwort steht nirgends im Code. Nach 20 Fehlversuchen pro Stunde ist die Anmeldung eine Stunde gesperrt.
+- Wer sich anmeldet, ist auf diesem Gerät 30 Tage Admin (Aktionen anlegen/löschen, Leute löschen, Theme wählen).
+- Passwort ändern: Supabase → SQL Editor → `select public.liga_admin_set_password('NEUES-PASSWORT');` (meldet alle ab).
+
+## Saisonale Themes
+12 Monats-Themes (`themes.js`): Banner oben und farbiger Schein im Hintergrund. In der Verwaltung wählbar:
+„Automatisch“ (wechselt jeden Monat), „Kein Theme“ oder ein fester Monat. Gilt sofort für alle.
 
 ## Erinnerungen (Push)
 Unter **Ziele & Erinnerung** einschalten und Uhrzeit wählen. Eine Erinnerung kommt nur, wenn die Woche

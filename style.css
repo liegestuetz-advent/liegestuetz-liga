@@ -224,9 +224,9 @@ input{font:inherit;font-size:16px;padding:11px 12px;border-radius:11px;border:1p
 .evnew{border-top:1px solid var(--line);padding-top:10px}
 .evnew summary{cursor:pointer;font-weight:700;font-size:.9rem}
 .evnew form{margin-top:12px}
-.evnew label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:600;color:var(--muted)}
-.evnew .row label{flex:1 1 130px}
-.evnew label em{font-style:normal;font-weight:500}
+.evnew label,.admform label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:600;color:var(--muted)}
+.evnew .row label,.admform .row label{flex:1 1 130px}
+.evnew label em,.admform label em{font-style:normal;font-weight:500}
 .presets{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .chip{background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:5px 12px;font-size:.82rem;font-weight:600}
 .phase{display:grid;grid-template-columns:1fr 1fr 80px auto;gap:6px;align-items:center}
@@ -255,3 +255,34 @@ body.widget .ring{width:190px;height:190px}
   h1{font-size:1.6rem}.add{font-size:1.15rem}
 }
 @media (prefers-reduced-motion:reduce){.ring .bar{transition:none}.add:active{transform:none}}
+
+/* Saisonale Themes (themes.js) */
+body[data-theme]{background:radial-gradient(120% 340px at 50% 0,color-mix(in srgb,var(--th-a) 16%,transparent),transparent 100%) no-repeat,var(--bg)}
+.season{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;color:#fff;
+  background:linear-gradient(115deg,var(--th-a),var(--th-b));box-shadow:0 6px 18px -10px var(--th-a)}
+.season-emoji{font-size:1.9rem;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+.season-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.season-txt b{font-family:var(--display);font-weight:800;font-stretch:112%;text-transform:uppercase;letter-spacing:.03em;font-size:.92rem}
+.season-txt span{font-size:.84rem;opacity:.92}
+body.widget .season{display:none}
+
+/* Verwaltung (admin.html) */
+.admin-link{font-size:.84rem;font-weight:600}
+.login{max-width:360px}
+.login .err{color:var(--t200);font-weight:600}
+.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.theme{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+.theme .sw{width:100%;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.05rem;background:var(--raise)}
+.theme b{font-size:.86rem}
+.theme small{font-size:.74rem;color:var(--muted)}
+.theme[aria-pressed="true"]{border-color:var(--ink)}
+.theme[aria-pressed="true"] b::after{content:" ✓"}
+.tpls{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
+.tpl{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+.tpl b{font-size:.88rem}
+.tpl small{font-size:.76rem;color:var(--muted);line-height:1.3}
+.tpl:hover,.theme:hover{border-color:var(--muted)}
+.adm-ev{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.adm-ev:first-child{border-top:0}
+.adm-ev .grow{flex:1;min-width:0}
+.adm-ev .grow b{display:block}

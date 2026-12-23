@@ -26,6 +26,8 @@
     </div>
   </header>
 
+  <div class="season" id="season" hidden></div>
+
   <section class="panel warn" id="setupCard" hidden>
     <h2>Keine Verbindung</h2>
     <p class="note" id="setupText">Die Datenbank ist gerade nicht erreichbar.</p>
@@ -98,34 +100,8 @@
   <!-- Aktionen -->
   <section class="panel full" id="events" hidden>
     <div class="top"><h2>Aktionen</h2><span class="note" id="evNote"></span></div>
+    <p class="note" id="evAdminHint" hidden>Neue Aktionen legst du in der <a class="admin-link" href="admin.html">Verwaltung</a> an.</p>
     <div class="evlist" id="evList"></div>
-    <details class="evnew" id="evAdmin" hidden>
-      <summary>Neue Aktion anlegen</summary>
-      <form id="evForm" class="stack">
-        <div class="presets"><span class="note">Vorlage:</span>
-          <button type="button" class="chip" data-preset="advent">Liegestütz-Advent</button>
-          <button type="button" class="chip" data-preset="month">Monats-Challenge</button>
-          <button type="button" class="chip" data-preset="team">Gemeinsames Ziel</button>
-        </div>
-        <label>Titel<input id="evTitle" maxlength="40" required placeholder="z. B. Liegestütz-Advent 2027"></label>
-        <label><span>Beschreibung <em>(optional)</em></span><input id="evDesc" maxlength="240"></label>
-        <div class="row">
-          <label>Übung<select id="evEx"><option value="push">Liegestütze</option><option value="squat">Kniebeugen</option><option value="pull">Klimmzüge</option></select></label>
-          <label>Art<select id="evKind"><option value="daily">Tagesziele (jeden Tag)</option><option value="total">Gesamtziel pro Person</option><option value="team">Gemeinsames Ziel</option></select></label>
-        </div>
-        <div id="evPhasesBox" class="stack">
-          <span class="note">Phasen: an jedem Tag einer Phase gilt dasselbe Ziel.</span>
-          <div id="evPhases" class="stack"></div>
-          <button type="button" class="ghost" id="evAddPhase">+ Phase</button>
-        </div>
-        <div id="evRangeBox" class="row">
-          <label>Von<input type="date" id="evStart"></label>
-          <label>Bis<input type="date" id="evEnd"></label>
-          <label>Ziel<input type="number" id="evTarget" min="1" max="10000000" inputmode="numeric"></label>
-        </div>
-        <button class="primary" type="submit">Aktion anlegen</button>
-      </form>
-    </details>
   </section>
 
   <!-- Rangliste -->
@@ -182,12 +158,14 @@
     </form>
     <p class="note"><b>Als App installieren:</b> iPhone: in Safari „Teilen → Zum Home-Bildschirm“. Android: in Chrome „⋮ → App installieren“.</p>
     <p class="note"><a href="?view=widget">Widget-Ansicht</a>: nur Ring und Knöpfe, gut für den Home-Bildschirm.</p>
+    <p class="note"><a href="admin.html">Verwaltung</a> (mit Passwort): Aktionen anlegen, Theme wählen.</p>
   </section>
 
 </div>
 <div class="toast" id="toast" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
+<script src="themes.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

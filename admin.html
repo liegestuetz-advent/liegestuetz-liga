@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Verwaltung · Liegestütz-Liga</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#141821">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-lvl="1">
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <h1>Verwal<span>tung</span></h1>
+      <div class="sub">Liegestütz-Liga · Aktionen und Themes</div>
+    </div>
+    <a class="ghost" href="./">← Zur Liga</a>
+  </header>
+
+  <div class="season" id="season" hidden></div>
+
+  <section class="panel warn" id="offline" hidden>
+    <h2>Keine Verbindung</h2>
+    <p class="note" id="offlineText">Die Datenbank ist gerade nicht erreichbar.</p>
+  </section>
+
+  <!-- Anmeldung -->
+  <section class="panel login" id="loginCard" hidden>
+    <h2>Anmelden</h2>
+    <p class="note">Mit dem Verwaltungs-Passwort. Danach bleibt dieses Gerät 30 Tage angemeldet.</p>
+    <form id="loginForm" class="stack">
+      <input id="pw" type="password" autocomplete="current-password" required placeholder="Passwort" aria-label="Passwort">
+      <button class="primary" type="submit">Anmelden</button>
+      <p class="note err" id="loginErr" hidden></p>
+    </form>
+  </section>
+
+  <div class="stack" id="adminArea" hidden>
+
+    <!-- Theme -->
+    <section class="panel full">
+      <div class="top"><h2>Saisonales Theme</h2><span class="note" id="themeNote"></span></div>
+      <p class="note">Gilt für alle in der Liga, sofort. „Automatisch“ wechselt jeden Monat von selbst.</p>
+      <div class="themes" id="themes"></div>
+    </section>
+
+    <!-- Neue Aktion -->
+    <section class="panel full">
+      <h2>Neue Aktion</h2>
+      <p class="note">Vorlage antippen, anpassen, anlegen. Gezählt wird mit den normalen Einträgen.</p>
+      <div class="tpls" id="tpls"></div>
+      <form id="evForm" class="stack admform">
+        <label>Titel<input id="evTitle" maxlength="40" required placeholder="z. B. Liegestütz-Advent 2027"></label>
+        <label><span>Beschreibung <em>(optional)</em></span><input id="evDesc" maxlength="240"></label>
+        <div class="row">
+          <label>Übung<select id="evEx"><option value="push">Liegestütze</option><option value="squat">Kniebeugen</option><option value="pull">Klimmzüge</option></select></label>
+          <label>Art<select id="evKind"><option value="daily">Tagesziele (jeden Tag)</option><option value="total">Gesamtziel pro Person</option><option value="team">Gemeinsames Ziel</option></select></label>
+        </div>
+        <div id="evPhasesBox" class="stack">
+          <span class="note">Phasen: an jedem Tag einer Phase gilt dasselbe Ziel.</span>
+          <div id="evPhases" class="stack"></div>
+          <button type="button" class="ghost" id="evAddPhase">+ Phase</button>
+        </div>
+        <div id="evRangeBox" class="row">
+          <label>Von<input type="date" id="evStart"></label>
+          <label>Bis<input type="date" id="evEnd"></label>
+          <label>Ziel<input type="number" id="evTarget" min="1" max="10000000" inputmode="numeric"></label>
+        </div>
+        <button class="primary" type="submit">Aktion anlegen</button>
+      </form>
+    </section>
+
+    <!-- Bestehende Aktionen -->
+    <section class="panel full">
+      <div class="top"><h2>Aktionen</h2><span class="note" id="evCount"></span></div>
+      <div id="evList"></div>
+    </section>
+
+    <p class="note" id="sessionNote"></p>
+    <button class="ghost" type="button" id="logout" hidden>Abmelden</button>
+  </div>
+
+</div>
+<div class="toast" id="toast" hidden></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="themes.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

@@ -379,3 +379,94 @@ select cron.schedule('liga-erinnerung', '0 * * * *', $job$
     body := '{}'::jsonb,
     timeout_milliseconds := 20000)
 $job$);
+
+-- =====================================================================
+-- Teil 3: Verwaltungsseite (admin.html) mit Passwort, saisonale Themes
+-- =====================================================================
+-- Das Passwort steht NICHT in dieser Datei (das Repository ist öffentlich). Festlegen/ändern
+-- im SQL Editor mit:   select public.liga_admin_set_password('NEUES-PASSWORT');
+-- Gespeichert wird nur ein bcrypt-Hash. Wer sich anmeldet, ist auf diesem Gerät 30 Tage Admin.
+create extension if not exists pgcrypto with schema extensions;
+
+create table if not exists public.liga_admin_config (id int primary key default 1 check (id = 1), pw_hash text);
+create table if not exists public.liga_admin_sessions (auth_id uuid primary key, expires_at timestamptz not null);
+create table if not exists public.liga_admin_fails (at timestamptz not null default now());
+alter table public.liga_admin_config   enable row level security;
+alter table public.liga_admin_sessions enable row level security;
+alter table public.liga_admin_fails    enable row level security;
+revoke all on public.liga_admin_config, public.liga_admin_sessions, public.liga_admin_fails from anon, authenticated;
+
+-- App-weite Einstellungen (für alle lesbar): theme = 'auto' (nach Monat), 'none' oder jan … dec
+create table if not exists public.liga_settings (
+  id int primary key default 1 check (id = 1),
+  theme text not null default 'auto' check (theme in ('auto','none','jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'))
+);
+insert into public.liga_settings (id) values (1) on conflict do nothing;
+alter table public.liga_settings enable row level security;
+drop policy if exists "liga einstellungen lesen" on public.liga_settings;
+create policy "liga einstellungen lesen" on public.liga_settings for select using (true);
+grant select on public.liga_settings to anon, authenticated;
+do $$ begin
+  alter publication supabase_realtime add table public.liga_settings;
+exception when duplicate_object then null; end $$;
+
+-- Admin = festes Gerät (liga_admins) ODER gültige Anmeldung über die Verwaltungsseite
+create or replace function public.liga_is_admin() returns boolean
+language sql stable security definer set search_path = public
+as $$ select auth.uid() is not null and (
+  exists (select 1 from public.liga_admins where auth_id = auth.uid())
+  or exists (select 1 from public.liga_admin_sessions where auth_id = auth.uid() and expires_at > now())) $$;
+
+create or replace function public.liga_admin_set_password(p_password text) returns void
+language plpgsql security definer set search_path = public, extensions
+as $$
+begin
+  if char_length(coalesce(p_password, '')) < 6 then raise exception 'Passwort zu kurz'; end if;
+  insert into public.liga_admin_config (id, pw_hash) values (1, crypt(p_password, gen_salt('bf', 10)))
+    on conflict (id) do update set pw_hash = excluded.pw_hash;
+  delete from public.liga_admin_sessions;            -- neues Passwort: alle abmelden
+end $$;
+revoke execute on function public.liga_admin_set_password(text) from public, anon, authenticated;
+
+-- Ergebnis: 'ok' | 'wrong' | 'locked' | 'unset'
+create or replace function public.liga_admin_login(p_password text) returns text
+language plpgsql volatile security definer set search_path = public, extensions
+as $$
+declare h text;
+begin
+  if auth.uid() is null then raise exception 'nicht angemeldet'; end if;
+  delete from public.liga_admin_fails where at < now() - interval '1 hour';
+  if (select count(*) from public.liga_admin_fails) >= 20 then return 'locked'; end if;
+  select pw_hash into h from public.liga_admin_config where id = 1;
+  if h is null then return 'unset'; end if;
+  if crypt(coalesce(p_password, ''), h) = h then
+    insert into public.liga_admin_sessions (auth_id, expires_at) values (auth.uid(), now() + interval '30 days')
+      on conflict (auth_id) do update set expires_at = excluded.expires_at;
+    delete from public.liga_admin_sessions where expires_at < now();
+    return 'ok';
+  end if;
+  insert into public.liga_admin_fails default values;
+  return 'wrong';
+end $$;
+
+create or replace function public.liga_admin_logout() returns void
+language sql security definer set search_path = public
+as $$ delete from public.liga_admin_sessions where auth_id = auth.uid() $$;
+
+-- Ist dieses Gerät fest eingetragen (dann gibt es nichts abzumelden)?
+create or replace function public.liga_admin_fixed() returns boolean
+language sql stable security definer set search_path = public
+as $$ select exists (select 1 from public.liga_admins where auth_id = auth.uid()) $$;
+
+create or replace function public.liga_set_theme(p_theme text) returns void
+language plpgsql security definer set search_path = public
+as $$
+begin
+  if not public.liga_is_admin() then raise exception 'Nur für Admins'; end if;
+  update public.liga_settings set theme = p_theme where id = 1;
+end $$;
+
+revoke execute on function public.liga_admin_login(text), public.liga_admin_logout(), public.liga_admin_fixed(),
+  public.liga_set_theme(text) from public, anon;
+grant execute on function public.liga_admin_login(text), public.liga_admin_logout(), public.liga_admin_fixed(),
+  public.liga_set_theme(text) to authenticated;
