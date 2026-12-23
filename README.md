@@ -16,8 +16,8 @@ Läuft im Browser auf iPhone und Android und lässt sich auf den Home-Bildschirm
 - Rangliste nach Punkten oder je Übung, Zeitraum Tag / Woche / Monat / Jahr / Gesamt, Filter nach Stufe.
 - Farbe = Stufe: Türkis = Einsteiger, Blau = Fortgeschritten, Orange = Profi.
 
-## MVP der Woche
-Wer von Montag bis Sonntag die meisten Punkte sammelt, ist MVP der Woche (bei Gleichstand mehrere).
+## MFP der Woche (Most Fit Person)
+Wer von Montag bis Sonntag die meisten Punkte sammelt, ist MFP der Woche (bei Gleichstand mehrere).
 Jeder Titel bringt eine 👑 neben dem Namen. Die App zeigt live, wer gerade führt und wie weit man zurückliegt.
 
 ## Aktionen (zeitlich begrenzt)
@@ -33,7 +33,7 @@ Jede Aktion hat eine eigene Rangliste; mitmachen und austreten kann jeder selbst
 ## Erinnerungen (Push)
 Unter **Ziele & Erinnerung** einschalten und Uhrzeit wählen. Eine Erinnerung kommt nur, wenn die Woche
 noch nicht 5/5 ist und heute noch etwas fehlt (oder bei einer Aktion mit Tageszielen heute noch etwas fehlt).
-Reicht es ohne heute nicht mehr für 5 Tage, kommt um 21 Uhr eine letzte Erinnerung. Montags um 9 Uhr: MVP der Woche.
+Reicht es ohne heute nicht mehr für 5 Tage, kommt um 21 Uhr eine letzte Erinnerung. Montags um 9 Uhr: MFP der Woche.
 iPhone: geht erst, wenn die Liga über Safari „Teilen → Zum Home-Bildschirm“ installiert ist (ab iOS 16.4).
 
 So funktioniert es:

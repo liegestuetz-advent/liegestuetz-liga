@@ -112,7 +112,7 @@ exception when duplicate_object then null; end $$;
 
 
 -- =====================================================================
--- Teil 2: Aktionen (zeitlich begrenzt), MVP der Woche, Erinnerungen
+-- Teil 2: Aktionen (zeitlich begrenzt), MFP der Woche (Most Fit Person), Erinnerungen
 -- =====================================================================
 
 -- Aktionen, z. B. Liegestütz-Advent. Gezählt wird mit den normalen Einträgen.
@@ -221,7 +221,7 @@ as $$ select replace(to_char(round(x), 'FM999,999,990'), ',', '.') $$;
 --  * zur eigenen Uhrzeit: nur wenn die Woche (5 Tage) noch nicht voll ist und das Tagesziel fehlt,
 --    oder wenn bei einer Aktion mit Tageszielen heute noch etwas fehlt
 --  * um 21 Uhr eine letzte Erinnerung, aber nur, wenn es ohne heute nicht mehr reicht
---  * montags um 9 Uhr: MVP der letzten Woche (Punkte: Liegestütz 1, Kniebeuge 0,3, Klimmzug 3)
+--  * montags um 9 Uhr: MFP der letzten Woche (Punkte: Liegestütz 1, Kniebeuge 0,3, Klimmzug 3)
 create or replace function public.liga_push_plan(p_now timestamptz default now())
 returns table (ep text, key_p256dh text, key_auth text, mode text, title text, body text)
 language plpgsql stable security definer set search_path = public
@@ -245,7 +245,7 @@ begin
            p.id as pid, p.goal_push, p.goal_squat, p.goal_pull
     from public.liga_push_subs ps join public.liga_participants p on p.id = ps.participant_id
   loop
-    -- Montag 9 Uhr: MVP der letzten Woche
+    -- Montag 9 Uhr: MFP der letzten Woche
     if dow = 1 and hr = 9 and s.last_mvp is distinct from today then
       with pts as (
         select e.participant_id, sum(e.count * case e.exercise when 'push' then 1 when 'squat' then 0.3 else 3 end) as pts
@@ -261,10 +261,10 @@ begin
       if mvp_names is not null then
         ep := s.endpoint; key_p256dh := s.p256dh; key_auth := s.auth; mode := 'mvp';
         if my_rank = 1 then
-          title := 'Du bist MVP der Woche!';
+          title := 'Du bist MFP der Woche!';
           body  := public.liga_fmt(my_pts) || ' Punkte letzte Woche. Verteidige den Titel!';
         else
-          title := 'MVP der Woche: ' || mvp_names;
+          title := 'MFP der Woche: ' || mvp_names;
           body  := public.liga_fmt(mvp_pts) || ' Punkte. ' || case when my_rank is null
             then 'Neue Woche, neue Chance: hol dir den Titel!'
             else 'Du warst auf Platz ' || my_rank || ' mit ' || public.liga_fmt(my_pts) || ' Punkten. Neue Woche, neue Chance!' end;
@@ -295,7 +295,7 @@ begin
             is_c := true; crit_note := 'Ohne heute wird deine Woche nicht mehr voll.';
           elsif wk_note is null then
             wk_note := case
-              when need > days_left then 'Die 5 Tage sind diese Woche nicht mehr drin, aber jeder Punkt zählt für den MVP.'
+              when need > days_left then 'Die 5 Tage sind diese Woche nicht mehr drin, aber jeder Punkt zählt für die MFP-Wertung.'
               else format('Woche %s/5: noch %s %s in %s Tagen.', wk, need,
                           case when need = 1 then 'Trainingstag' else 'Trainingstage' end, days_left)
             end;

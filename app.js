@@ -214,8 +214,8 @@ function periodTotal(p, ex, period) {
 const PERIOD_LABEL = { day: "heute", week: "diese Woche", month: "diesen Monat", year: "dieses Jahr", all: "insgesamt" };
 const periodPoints10 = (p, period) => EX_KEYS.reduce((sum, ex) => sum + periodTotal(p, ex, period) * POINTS10[ex], 0);
 
-// ---------- MVP der Woche ----------
-// Punkte je Woche (Mo–So). Eine Woche ist entschieden, sobald sie vorbei ist; bei Gleichstand gibt es mehrere MVPs.
+// ---------- MFP der Woche (Most Fit Person) ----------
+// Punkte je Woche (Mo–So). Eine Woche ist entschieden, sobald sie vorbei ist; bei Gleichstand gibt es mehrere MFPs.
 let mvp = { boards: new Map(), titles: new Map(), thisMon: "", lastMon: "" };
 const fmtPts = p10 => fmtNum(Math.round(p10 / 10));
 function computeMvp() {
@@ -243,7 +243,7 @@ function soleLeader() {
 function crownFor(p) {
   const n = mvp.titles.get(p.id);
   if (!n) return null;
-  const c = h("span", "crownb", n > 1 ? `👑${n}` : "👑"); c.title = `${n}× MVP der Woche`;
+  const c = h("span", "crownb", n > 1 ? `👑${n}` : "👑"); c.title = `${n}× MFP der Woche`;
   return c;
 }
 
@@ -635,7 +635,7 @@ function add(n) {
   const tookLead = soleLeader() === me.id && leadBefore !== me.id && (mvp.boards.get(mvp.thisMon) || []).length > 1;
   const name = EXERCISES[ex].name;
   if (weekBefore < DAYS_PER_WEEK && weekMet(me, ex, mon) >= DAYS_PER_WEEK) toast(`${name}: Woche geschafft! 🎉`);
-  else if (tookLead) toast("👑 Du übernimmst die Führung im MVP-Rennen!");
+  else if (tookLead) toast("👑 Du übernimmst die Führung im MFP-Rennen!");
   else if (prev < g && next >= g) toast(`${name}: Tagesziel geschafft!`);
   else toast(n < 0 ? `${prev - next} abgezogen` : `+${n} ${name}`);
   render();

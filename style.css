@@ -181,7 +181,7 @@ input{font:inherit;font-size:16px;padding:11px 12px;border-radius:11px;border:1p
 .nudge{margin:0;font-size:.84rem;color:var(--muted)}
 .crownb{color:var(--gold);font-size:.78em;margin-left:4px;font-weight:700}
 
-/* MVP der Woche */
+/* MFP der Woche */
 .mvp{border-color:color-mix(in srgb,var(--gold) 45%,var(--line))}
 .mvp-lead{display:flex;align-items:center;gap:14px}
 .crown{width:52px;height:44px;flex:none;fill:var(--gold);filter:drop-shadow(0 2px 0 var(--gold-soft))}
