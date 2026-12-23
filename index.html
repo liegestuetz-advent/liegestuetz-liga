@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Liegestütz-Liga</title>
+<meta name="description" content="Liegestütze tracken: 5 Tage die Woche, eigenes Tagesziel, Rangliste mit Freunden.">
+<meta name="theme-color" content="#141821">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Liga">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-lvl="1">
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <h1>Liegestütz<span>-Liga</span></h1>
+      <div class="sub">Liegestütze, Kniebeugen, Klimmzüge · 5 Tage die Woche</div>
+    </div>
+  </header>
+
+  <section class="panel warn" id="setupCard" hidden>
+    <h2>Keine Verbindung</h2>
+    <p class="note" id="setupText">Die Datenbank ist gerade nicht erreichbar.</p>
+  </section>
+
+  <!-- Beitreten -->
+  <section class="panel" id="joinCard" hidden>
+    <h2>Mitmachen</h2>
+    <p class="note">Wähle einen Namen und deine Tagesziele. Liegestütze sind Pflicht, Kniebeugen und Klimmzüge kannst du dazunehmen. Schon dabei, z. B. auf einem anderen Handy? Gib einfach deinen Namen ein, dann machst du mit deinem Stand weiter.</p>
+    <form id="joinForm" class="stack">
+      <input id="nick" maxlength="24" required placeholder="Dein Name" autocomplete="nickname">
+      <div class="goals" id="joinGoals"></div>
+      <button class="primary" type="submit">Beitreten</button>
+    </form>
+  </section>
+
+  <!-- Heute -->
+  <section class="panel today-panel">
+    <div class="extabs" role="tablist" aria-label="Übung" id="exTabs"></div>
+    <div class="today">
+      <div class="ring" id="ring">
+        <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="track" cx="60" cy="60" r="52"/><circle class="bar" id="bar" cx="60" cy="60" r="52" stroke-dasharray="326.73" stroke-dashoffset="326.73"/></svg>
+        <div class="num"><span class="big" id="doneN">0</span><span class="of" id="goalN">von 100</span></div>
+      </div>
+      <div class="dayinfo">
+        <span class="label" id="dayLabel">Heute</span>
+        <span class="date" id="dayDate">–</span>
+        <span class="status" id="dayStatus">–</span>
+        <div class="week" id="weekStrip" aria-label="Diese Woche"></div>
+        <span class="note" id="weekNote"></span>
+      </div>
+    </div>
+    <div class="quick" id="quick"></div>
+    <form class="row full" id="customForm">
+      <input id="customN" type="number" inputmode="numeric" min="1" max="1000" placeholder="Eigene Anzahl">
+      <button class="ghost" type="submit">Hinzufügen</button>
+      <button class="ghost" type="button" id="undo">Rückgängig</button>
+    </form>
+    <div class="row wonly">
+      <button class="ghost" type="button" id="undoW">Rückgängig</button>
+      <a class="ghost" href="./">Volle Ansicht</a>
+    </div>
+  </section>
+
+  <!-- Kennzahlen -->
+  <section class="stats full">
+    <div class="stat"><b id="sWeek">0/5</b><span>Diese Woche</span></div>
+    <div class="stat"><b id="sStreak">0</b><span>Wochen am Stück</span></div>
+    <div class="stat"><b id="sYear">0</b><span>Dieses Jahr</span></div>
+  </section>
+
+  <!-- Rangliste -->
+  <section class="panel full">
+    <div class="top"><h2>Rangliste</h2><span class="note" id="boardNote"></span></div>
+    <div class="tabs ex" role="tablist" aria-label="Übung" id="boardEx"></div>
+    <div class="tabs" role="tablist" aria-label="Zeitraum" id="periodTabs">
+      <button role="tab" data-period="day">Tag</button>
+      <button role="tab" data-period="month" aria-selected="true">Monat</button>
+      <button role="tab" data-period="year">Jahr</button>
+      <button role="tab" data-period="all">Gesamt</button>
+    </div>
+    <div class="chips" role="group" aria-label="Nach Tagesziel filtern" id="tierChips"></div>
+    <div class="board" id="board"></div>
+  </section>
+
+  <!-- Kalender -->
+  <section class="panel full">
+    <div class="top">
+      <h2 id="calTitle">Kalender</h2>
+      <div class="calnav">
+        <button class="ghost sm" type="button" id="calPrev" aria-label="Vorheriger Monat">‹</button>
+        <button class="ghost sm" type="button" id="calNext" aria-label="Nächster Monat">›</button>
+      </div>
+    </div>
+    <div class="cal" id="cal"></div>
+    <div class="legend">
+      <span><i class="lg-done"></i>Ziel erreicht</span>
+      <span><i class="lg-part"></i>Angefangen</span>
+      <span><i class="lg-rest"></i>Ruhetag</span>
+    </div>
+    <p class="note">Tippe einen vergangenen Tag an, um nachzutragen.</p>
+  </section>
+
+  <!-- Einstellungen -->
+  <section class="panel full" id="settings" hidden>
+    <h2>Meine Tagesziele</h2>
+    <p class="note">Gilt ab heute. Vergangene Tage behalten das Ziel, das damals galt.</p>
+    <div class="goals" id="setGoals"></div>
+    <form class="row" id="nickForm">
+      <input id="nick2" maxlength="24" placeholder="Name ändern">
+      <button class="ghost" type="submit">Speichern</button>
+    </form>
+    <p class="note"><b>Als App installieren:</b> iPhone: in Safari „Teilen → Zum Home-Bildschirm“. Android: in Chrome „⋮ → App installieren“.</p>
+    <p class="note"><a href="?view=widget">Widget-Ansicht</a>: nur Ring und Knöpfe, gut für den Home-Bildschirm.</p>
+  </section>
+
+</div>
+<div class="toast" id="toast" hidden></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
